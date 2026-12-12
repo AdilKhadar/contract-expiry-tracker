@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Paste this into Firebase console → Firestore Database → Rules → Publish.
+//
+// Only people who are signed in AND listed in the "members" collection (one
+// document per person, named by their email in lower case) can read or change
+// anything. Anyone else, including someone who signs up with the public API
+// key, gets "permission denied".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isMember() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/members/$(request.auth.token.email.lower()));
+    }
+
+    function validContract(d) {
+      return d.vendor is string && d.vendor.size() > 0 && d.vendor.size() <= 300
+        && (d.end_date == null || (d.end_date is string && d.end_date.size() == 10))
+        && d.notice_days is int && d.notice_days >= 0 && d.notice_days <= 730
+        && d.cost is number && d.cost >= 0
+        && d.notes is string && d.notes.size() <= 4000;
+    }
+
+    match /members/{email} {
+      allow read: if isMember();
+      allow create, update: if isMember()
+        && email == email.lower()
+        && request.resource.data.name is string && request.resource.data.name.size() > 0;
+      // Nobody can remove themselves, so the team can never lock itself out.
+      allow delete: if isMember() && email != request.auth.token.email.lower();
+    }
+
+    // The team's shared lists: settings/categories and settings/vendors,
+    // each one document holding a list of names.
+    match /settings/{name} {
+      allow read: if isMember() && name in ['categories', 'vendors'];
+      allow write: if isMember()
+        && request.resource.data.list is list
+        && ((name == 'categories' && request.resource.data.list.size() <= 100)
+          || (name == 'vendors' && request.resource.data.list.size() <= 3000));
+    }
+
+    match /contracts/{id} {
+      allow read, delete: if isMember();
+      allow create: if isMember() && validContract(request.resource.data);
+      allow update: if isMember() && validContract(request.resource.data);
+    }
+  }
+}
