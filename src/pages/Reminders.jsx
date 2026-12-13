@@ -60,10 +60,10 @@ export default function Reminders() {
         <div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
             <h1>Reminder emails</h1>
-            <span className="tag amber">Preview only</span>
+            <span className="tag green">Sending daily</span>
           </div>
           <p className="sub">
-            What the tracker will email, and when. Nothing is sent yet: sending from Accor Outlook needs approval from IT.
+            What the tracker will email, and when. Emails go out at 8:00 each morning from contracttracker.it@gmail.com.
           </p>
         </div>
         <label className="inline-label">
