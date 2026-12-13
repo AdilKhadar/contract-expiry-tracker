@@ -8,7 +8,6 @@ import ContractForm from './pages/ContractForm.jsx';
 import Reminders from './pages/Reminders.jsx';
 import Team from './pages/Team.jsx';
 import Lists from './pages/Lists.jsx';
-import SignIn from './pages/SignIn.jsx';
 
 export default function App() {
   return (
@@ -31,7 +30,7 @@ function Gate() {
   const { ready, user, contracts, team, error } = useData();
 
   if (!ready) return <div className="center sub">Loading…</div>;
-  if (!user) return <SignIn />;
+  if (!user) return <div className="center sub">Loading…</div>;
 
   return (
     <div className="shell">

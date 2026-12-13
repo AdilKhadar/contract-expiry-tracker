@@ -1,8 +1,8 @@
-// Shared mode: contracts and the team list live in Firestore, and people sign
-// in with Firebase email/password accounts. Who may read or write is decided
-// by firestore.rules: only signed-in people listed in the members collection.
+// Shared mode: contracts, the team list, categories and vendors live in
+// Firestore, so everyone sees the same data. There is no sign-in: each person
+// picks their name in the sidebar, and the choice is remembered in this
+// browser. firestore.rules only checks that the data has the right shape.
 import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
 import {
   getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, writeBatch, serverTimestamp, query, where, getDocs
 } from 'firebase/firestore';
@@ -10,7 +10,9 @@ import { CATEGORIES, cleanCategories, cleanVendors } from '../../shared/rules.js
 
 export function createFirebaseStore(config) {
   const app = initializeApp(config);
-  const auth = getAuth(app);
+  const USER_KEY = 'ct.shared.user.v1';
+  const userListeners = new Set();
+  const currentUser = () => ({ email: localStorage.getItem(USER_KEY) || '' });
   const db = getFirestore(app);
   const contractsCol = collection(db, 'contracts');
   const membersCol = collection(db, 'members');
@@ -22,17 +24,15 @@ export function createFirebaseStore(config) {
   return {
     mode: 'firebase',
 
+    // "Who am I" is just the name picked in the sidebar, kept in this browser.
     onAuth(cb) {
-      return onAuthStateChanged(auth, (u) => cb(u ? { email: (u.email || '').toLowerCase(), name: u.email } : null));
+      userListeners.add(cb);
+      cb(currentUser());
+      return () => userListeners.delete(cb);
     },
-    async signIn(email, password) {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
-    },
-    async resetPassword(email) {
-      await sendPasswordResetEmail(auth, email.trim());
-    },
-    async signOut() {
-      await signOut(auth);
+    switchUser(email) {
+      localStorage.setItem(USER_KEY, email);
+      userListeners.forEach((cb) => cb(currentUser()));
     },
 
     watchContracts(cb, onError) {

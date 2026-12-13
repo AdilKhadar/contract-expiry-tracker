@@ -56,16 +56,12 @@ export default function Sidebar() {
           <div className="avatar" aria-hidden="true">{initials(user.name)}</div>
           <div className="me-text">
             <strong>{user.name}</strong>
-            {store.mode === 'demo' ? (
-              <label>
-                <span className="sr-only">Change user</span>
-                <select value={user.email} onChange={(e) => store.switchUser(e.target.value)}>
-                  {(team || []).map((m) => <option key={m.email} value={m.email}>Change user: {m.name}</option>)}
-                </select>
-              </label>
-            ) : (
-              <button type="button" className="link-button" onClick={() => store.signOut()}>Sign out</button>
-            )}
+            <label>
+              <span className="sr-only">Change user</span>
+              <select value={user.email} onChange={(e) => store.switchUser(e.target.value)}>
+                {(team || []).map((m) => <option key={m.email} value={m.email}>Change user: {m.name}</option>)}
+              </select>
+            </label>
           </div>
         </div>
       </div>

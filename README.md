@@ -17,7 +17,7 @@ renews or runs out without anyone noticing.
 - **Categories** and **Vendors:** the team's own lists for the Category and
   Vendor boxes. A category that contracts use can only be removed by moving
   those contracts to another one; "Other" always stays.
-- **Team:** who can sign in, and who can be set as a contract's owner.
+- **Team:** the names in the "Change user" switcher, and who can be set as a contract's owner.
 
 Only the details typed into the form are stored. No contract files or
 pictures are uploaded; "Where the signed copy is" is just a text box for a
@@ -27,9 +27,9 @@ folder path.
 
 | | Demo mode | Shared mode |
 |---|---|---|
-| When | `src/firebase-config.js` is `null` (as shipped) | A Firebase config is pasted in |
+| When | `src/firebase-config.js` is `null` | A Firebase config is in (as now) |
 | Data | Kept in each person's own browser | Kept in Firebase, the same for everyone |
-| Sign-in | None; pick a name from "Change user" | Email and password, team members only |
+| Sign-in | None; pick a name from "Change user" | None yet; same "Change user" switcher |
 | Starts with | 10 made-up contracts | Whatever the team adds |
 
 Demo mode is for showing the idea. Don't put real contracts in it: nobody
@@ -72,32 +72,22 @@ npm run build     # the finished site goes into dist/
 The site uses `#/` links (for example `.../#/contracts`), so refreshing any
 page works on GitHub Pages.
 
-## Switch on shared mode (Firebase)
+## Shared mode (Firebase)
 
-1. Go to [console.firebase.google.com](https://console.firebase.google.com),
-   create a project. Google Analytics is not needed.
-2. **Build → Firestore Database → Create database.** Pick a location near
-   the UAE (for example `me-central2`, Dammam) and start in production mode.
-3. **Firestore → Rules:** replace everything with the contents of
-   [`firestore.rules`](firestore.rules) and click Publish.
-4. **Build → Authentication → Get started → Email/Password → Enable.**
-   Then **Authentication → Settings → User actions:** untick "Enable create
-   (sign-up)" so only accounts you create can sign in.
-5. **Authentication → Users → Add user** for each team member (email plus a
-   temporary password). They can change it with "Forgot password".
-6. **Authentication → Settings → Authorized domains → Add domain:**
-   `<your-username>.github.io`.
-7. **Firestore → Data → Start collection** named `members`. Add one document
-   per person: the **document ID is their email in lower case**, with fields
-   `name` (text, e.g. `Adil Khadar`) and `role` (text). After the first person
-   exists, the others can also be added from the Team page in the app, but
-   each person still needs the sign-in account from step 5.
-8. **Project settings → Your apps → Web app (`</>`)**, register an app and copy
-   the `firebaseConfig` object into `src/firebase-config.js`. These values are
-   not secret: every Firebase website sends them to the browser. Sign-in and
-   the rules are what protect the data.
-9. Push to `main`. The site now asks people to sign in and shows the shared
-   contracts.
+The site is connected to the Firebase project `contract-expiry-tracker`
+(Firestore, location `me-central1`, Doha), so everyone sees the same
+contracts, team list, categories and vendors. The settings are in
+[`src/firebase-config.js`](src/firebase-config.js); set it to `null` to go
+back to demo mode.
+
+There is **no sign-in** while this is a mock-up. Each person picks their name
+with "Change user" at the bottom left, and the choice is remembered in their
+browser. That means anyone who has the link can read and change the data, so
+only made-up contracts should go in. Before real contracts are added, add
+sign-in or a team code and check it in [`firestore.rules`](firestore.rules).
+
+To change the rules: Firebase console → Firestore Database → Rules, paste the
+contents of `firestore.rules`, then Publish.
 
 ## How it is built
 

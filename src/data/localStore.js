@@ -54,8 +54,6 @@ export const localStore = {
     cb(currentUser());
     return () => listeners.auth.delete(cb);
   },
-  async signIn() {},
-  async signOut() {},
   switchUser(email) {
     save(KEYS.user, email, 'auth');
     listeners.auth.forEach((cb) => cb(currentUser()));

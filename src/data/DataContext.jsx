@@ -32,9 +32,7 @@ export function DataProvider({ children }) {
       setTeam(null);
       return undefined;
     }
-    const fail = (e) => setError(e.code === 'permission-denied'
-      ? 'Your account is signed in but is not on the team list, so it cannot see contracts. Ask a team member to add your email on the Team page.'
-      : 'Could not load data: ' + e.message);
+    const fail = (e) => setError('Could not load data: ' + e.message);
     const offC = store.watchContracts((list) => { setContracts(list); setError(''); }, fail);
     const offT = store.watchTeam(setTeam, fail);
     const offK = store.watchCategories(setCategories, fail);
@@ -42,11 +40,12 @@ export function DataProvider({ children }) {
     return () => { offC(); offT(); offK(); offV(); };
   }, [store, authUser]);
 
-  // Show the person's name from the team list, not just their email.
+  // The current person comes from the team list. If nobody has been picked
+  // in this browser yet (or they were removed), use the first person.
   const user = useMemo(() => {
     if (!authUser) return authUser;
-    const member = team?.find((m) => m.email === authUser.email);
-    return { ...authUser, name: member?.name || authUser.name || authUser.email };
+    const member = team?.find((m) => m.email === authUser.email) || team?.[0];
+    return member ? { ...member } : { email: authUser.email || '', name: authUser.name || '' };
   }, [authUser, team]);
 
   const value = { store, user, contracts, team, categories, vendors, today, error, ready: !!store && authUser !== undefined };

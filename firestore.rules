@@ -1,19 +1,13 @@
 rules_version = '2';
 
-// Paste this into Firebase console → Firestore Database → Rules → Publish.
+// Paste this into Firebase console -> Firestore Database -> Rules -> Publish.
 //
-// Only people who are signed in AND listed in the "members" collection (one
-// document per person, named by their email in lower case) can read or change
-// anything. Anyone else, including someone who signs up with the public API
-// key, gets "permission denied".
+// MOCK-UP RULES. There is no sign-in, so anyone who has the website link can
+// read and change the data. These rules only make sure what is saved has the
+// right shape and size. Before real contracts go in, add sign-in or a team
+// code and check it here.
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function isMember() {
-      return request.auth != null
-        && request.auth.token.email is string
-        && exists(/databases/$(database)/documents/members/$(request.auth.token.email.lower()));
-    }
 
     function validContract(d) {
       return d.vendor is string && d.vendor.size() > 0 && d.vendor.size() <= 300
@@ -23,29 +17,29 @@ service cloud.firestore {
         && d.notes is string && d.notes.size() <= 4000;
     }
 
+    // One document per person, named by their email in lower case.
     match /members/{email} {
-      allow read: if isMember();
-      allow create, update: if isMember()
-        && email == email.lower()
-        && request.resource.data.name is string && request.resource.data.name.size() > 0;
-      // Nobody can remove themselves, so the team can never lock itself out.
-      allow delete: if isMember() && email != request.auth.token.email.lower();
+      allow read, delete: if true;
+      allow create, update: if email == email.lower() && email.size() <= 200
+        && request.resource.data.keys().hasOnly(['name', 'role'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.role is string && request.resource.data.role.size() <= 100;
     }
 
     // The team's shared lists: settings/categories and settings/vendors,
     // each one document holding a list of names.
     match /settings/{name} {
-      allow read: if isMember() && name in ['categories', 'vendors'];
-      allow write: if isMember()
+      allow read: if name in ['categories', 'vendors'];
+      allow write: if request.resource.data.keys().hasOnly(['list'])
         && request.resource.data.list is list
         && ((name == 'categories' && request.resource.data.list.size() <= 100)
           || (name == 'vendors' && request.resource.data.list.size() <= 3000));
     }
 
     match /contracts/{id} {
-      allow read, delete: if isMember();
-      allow create: if isMember() && validContract(request.resource.data);
-      allow update: if isMember() && validContract(request.resource.data);
+      allow read, delete: if true;
+      allow create, update: if validContract(request.resource.data);
     }
   }
 }

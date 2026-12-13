@@ -1,19 +1,15 @@
-// Paste your Firebase web app config here to switch from demo mode
-// (data kept in this browser only) to shared mode (everyone on the team sees
-// the same contracts). Firebase console → Project settings → Your apps → Web app.
+// Firebase web app config. With a config here the site runs in shared mode
+// (everyone on the team sees the same contracts). Set it to null to go back
+// to demo mode, where data is kept in each browser only.
+// Firebase console → Project settings → Your apps → Web app.
 //
 // These values are not secrets: every Firebase website ships them to the
-// browser. What protects the data is sign-in plus the rules in firestore.rules.
-//
-// Leave it as null to run in demo mode.
-export const firebaseConfig = null;
-
-// Example:
-// export const firebaseConfig = {
-//   apiKey: '...',
-//   authDomain: 'your-project.firebaseapp.com',
-//   projectId: 'your-project',
-//   storageBucket: 'your-project.appspot.com',
-//   messagingSenderId: '...',
-//   appId: '...'
-// };
+// browser. What protects the data is the rules in firestore.rules.
+export const firebaseConfig = {
+  apiKey: 'AIzaSyC7TNB5xzLsBuXB_JzN1E909WQgDqlXaZY',
+  authDomain: 'contract-expiry-tracker.firebaseapp.com',
+  projectId: 'contract-expiry-tracker',
+  storageBucket: 'contract-expiry-tracker.firebasestorage.app',
+  messagingSenderId: '1030596950221',
+  appId: '1:1030596950221:web:6854a622ccea2b32f8d184'
+};

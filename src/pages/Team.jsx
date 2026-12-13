@@ -55,7 +55,7 @@ export default function Team() {
       <div>
         <h1>Team</h1>
         <p className="sub">
-          People on this list can sign in and see every contract. They also appear in the "Who looks after it" list.
+          Everyone on this list can be picked in the name switcher at the bottom left. They also appear in the "Who looks after it" list, and their email is where reminders will go.
           {store.mode === 'firebase' && ' Each person also needs a sign-in account, created in the Firebase console under Authentication.'}
         </p>
       </div>
@@ -91,7 +91,7 @@ export default function Team() {
                           <ConfirmPanel label={`Remove ${m.name}`} confirmText="Remove from team" busy={busy}
                             onCancel={() => setRemoving(null)} onConfirm={() => remove(m)}>
                             <span>
-                              Remove <strong>{m.name}</strong> from the team? They will no longer be able to sign in.
+                              Remove <strong>{m.name}</strong> from the team? They will no longer appear in the name switcher.
                               {n ? ` They look after ${n} contract${n === 1 ? '' : 's'}, which keep${n === 1 ? 's' : ''} their name until you change the owner.` : ''}
                             </span>
                           </ConfirmPanel>
