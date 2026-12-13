@@ -44,12 +44,29 @@ data only.
 
 ## Emails
 
-Reminder emails are **not sent yet**. Sending them from Accor Outlook needs IT
-to approve one of: an app registration in Microsoft 365, a shared mailbox the
-tracker may send from, or a mail relay. Sending on a schedule also needs a
-small server job, for example a Firebase scheduled function, which needs the
-Firebase pay-as-you-go plan. The outbox page already shows exactly what each
-email would say and when it would go out.
+Every morning at 8:00 Dubai time, a GitHub Actions job
+([`.github/workflows/reminders.yml`](.github/workflows/reminders.yml)) runs
+[`mailer/send-reminders.js`](mailer/send-reminders.js). It reads the contracts
+and team from Firestore, works out which reminders are due that day with the
+same rules as the Reminders page, and sends them through Gmail. It is free:
+GitHub Actions costs nothing for a public repository, and Gmail allows about
+500 emails a day.
+
+It needs two repository secrets (Settings → Secrets and variables → Actions):
+
+- `GMAIL_USER`: the Gmail address the emails come from.
+- `GMAIL_APP_PASSWORD`: an app password for that address. Turn on 2-Step
+  Verification on the Google account, then create one at
+  myaccount.google.com/apppasswords. Never put it in the code.
+
+To send yourself a test: Actions → Send reminder emails → Run workflow, and
+type your address in the box. To see what today's run would send without
+sending anything: `DRY_RUN=1 node mailer/send-reminders.js` (after `npm ci` in
+`mailer/`).
+
+Addresses ending in `@example.com` are placeholders and are skipped. GitHub
+pauses scheduled jobs in a repository that has had no activity for 60 days;
+if that happens, re-enable it on the Actions tab.
 
 ## Run it on your computer
 

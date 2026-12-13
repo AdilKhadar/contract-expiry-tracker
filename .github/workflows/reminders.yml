@@ -1,0 +1,39 @@
+name: Send reminder emails
+
+# Every morning at 8:00 Dubai time (04:00 UTC), send the reminder emails that
+# are due today. It can also be run by hand from the Actions tab, with an
+# optional address to send a single test email to.
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      test_to:
+        description: 'Send one test email to this address instead (leave empty for a normal run)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Dubai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: mailer
+      - run: node mailer/send-reminders.js
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TEST_TO: ${{ github.event.inputs.test_to }}

@@ -1,0 +1,9 @@
+{
+  "name": "contract-tracker-mailer",
+  "private": true,
+  "type": "module",
+  "description": "Sends the daily reminder emails. Run by .github/workflows/reminders.yml.",
+  "dependencies": {
+    "nodemailer": "^10.6.6"
+  }
+}
